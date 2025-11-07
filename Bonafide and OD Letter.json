@@ -1,0 +1,656 @@
+{
+  "name": "Bonafide and OD Letter",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Bonafide",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Event name",
+              "placeholder": "Data Vista",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Department",
+              "placeholder": "Department of BCA",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "College",
+              "placeholder": "Stella Maris College"
+            },
+            {
+              "fieldLabel": "Event Date",
+              "placeholder": "1st September, 2025",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Participants",
+              "placeholder": "eg: 1, 10, 17, 20",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        416
+      ],
+      "id": "e7612fa2-c34e-433e-9e96-88741c9cb26e",
+      "name": "On form submission",
+      "webhookId": "674af936-675b-4b91-bc12-15de7eb6c4cf"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite-preview-09-2025",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        800,
+        272
+      ],
+      "id": "c0653644-e25d-4db0-a14c-8a3693373b0a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aWspIVxc95dk6ncs",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "sample"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        272
+      ],
+      "id": "fc8f13bd-367a-4735-8083-658d0cbdd039",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{EVENT_NAME}}",
+              "replaceText": "={{ $('merge data').item.json.event }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{DEPARTMENT}}",
+              "replaceText": "={{ $('merge data').item.json.department }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{COLLEGE}}",
+              "replaceText": "={{ $('merge data').item.json.college }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{EVENT_DATE}}",
+              "replaceText": "={{ $('merge data').item.json.date }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{PARTICIPANTS}} ",
+              "replaceText": "={{ $('merge data').item.json.participantsFormatted }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        272
+      ],
+      "id": "f51e17af-d7d7-44d6-af08-6a8b85e0acb9",
+      "name": "Update placeholders",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cqxzadxT7nIs4GC1",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1cjaK6EeAnP5RwCMt0VS34yryRrw4I0z_odU2kmx2q30",
+          "mode": "list",
+          "cachedResultName": "Name List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cjaK6EeAnP5RwCMt0VS34yryRrw4I0z_odU2kmx2q30/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cjaK6EeAnP5RwCMt0VS34yryRrw4I0z_odU2kmx2q30/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "SNo",
+              "lookupValue": "={{ $json.sno }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -160,
+        352
+      ],
+      "id": "8fdf1164-86b1-4fd0-a165-c2b19a04d912",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gRLhez4SZgD5NCVg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        288,
+        416
+      ],
+      "id": "fbba6bb8-18d2-4cc1-826f-d9500a825bb3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// items[] is the array from the previous node (Google Sheets)\nconst rows = items;\n\n// Build formatted lines\nconst lines = rows.map((row, index) => {\n  // index+1 = numbering in the output (1., 2., 3.…)\n  return `${index + 1}. ${row.json[\"Dept No\"]} - ${row.json[\"Name\"]}`;\n});\n\n// Join into one text block separated by newlines\nconst formatted = lines.join('\\n');\n\n// Return a single item with the formatted participants string\nreturn [\n  {\n    json: {\n      participantsFormatted: formatted\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        352
+      ],
+      "id": "858394c6-c008-432a-9d4d-d49b1ebc68ce",
+      "name": "Format names"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split participant numbers from form and convert to integers\nconst snos = items[0].json.Participants.split(',').map(x => parseInt(x.trim(), 10));\n\nreturn snos.map(s => ({\n  json: {\n    sno: s,\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        352
+      ],
+      "id": "f249a6dc-ad61-46e5-8a78-259a104ef13d",
+      "name": "Format sno"
+    },
+    {
+      "parameters": {
+        "jsCode": "// items[0] = participantsFormatted\n// items[1] = event info\n\nreturn [\n  {\n    json: {\n      participantsFormatted: items[0].json.participantsFormatted,\n      event: items[1].json[\"Event name\"],\n      department: items[1].json.Department,\n      college: items[1].json.College,\n      date: items[1].json[\"Event Date\"]\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        416
+      ],
+      "id": "0422db52-ebe6-4f20-9955-0193f1d71f09",
+      "name": "merge data"
+    },
+    {
+      "parameters": {
+        "sendTo": "24pds017@loyolacollege.edu",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        288
+      ],
+      "id": "b811b2b3-a37e-43dd-874c-0c9d2fe747af",
+      "name": "Gmail",
+      "webhookId": "9742862c-a2ef-4551-b11f-7002cc8f3d27",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1xnHYOqPyDfYAtzU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', ``, 'string') }}"
+        },
+        "name": "=Bonafide for {{ $('merge data').item.json.event }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1376,
+        288
+      ],
+      "id": "f77faadb-1d23-4190-bbaa-acbeb7618199",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Hz0XV5IvvYWc9HSF",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You have received a new form submission with the following details:\n\nEvent Name: {{$json[\"Event name\"]}}\nDepartment: {{$json[\" Department\"]}}\nCollege: {{$json[\"College\"]}}\nEvent Date: {{$json[\"Event Date\"]}}\nParticipants (SNo): {{$json[\"Participants\"]}}\n\nPlease perform the following tasks:\n\n1. Create a copy of the Google Docs file named \"Copy of Bonafide\" and name it as the Event Name above. Store the document ID.  \n2. Using the Google Sheet named \"Name List\", fetch the department number and full name for each participant SNo listed above. Format them as:  \n   1. [Department Number] - [Name]  \n   2. [Department Number] - [Name]  \n   …for all participants.  \n3. Update the copied Google Doc (using the document ID) and replace the placeholders:  \n   - {{EVENT_NAME}} → Event Name  \n   - {{DEPARTMENT}} → Department  \n   - {{COLLEGE}} → College  \n   - {{EVENT_DATE}} → Event Date  \n   - {{PARTICIPANTS}} → Formatted participant list  \n\nReturn the document ID of the updated bonafide after completing all steps.\n",
+        "options": {
+          "systemMessage": "You are an automation assistant for creating bonafide certificates using Google Docs and Google Sheets. Your task is to process form submissions and fill a bonafide template automatically. Follow these steps carefully:\n\n1. **Create a Copy of the Template Document:**  \n   - Run the 'Copy file' tool to copy the file with id: \n1N78vPuFhuRj-x9vWqtEKkYeyIqqpg22ymaOQ_P_mqlw\n   - Store the `id` of the new copy for later use.\n\n2. **Update the docs**\n- Use the 'Update placeholders' tool with the document ID stored from step 1 (referred to as 'id') to update the values.\n\n3. **Send mail**\n - Use the \"Gmail\" tool to send an email with subject ‘Bonafide Certificate’ and message ‘Here is your doc https://docs.google.com/document/d/{id}/edit’\n replacing {id} with the 'id' stored in step 1"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        64
+      ],
+      "id": "a1eab14d-4e59-4ab7-a781-611898482b65",
+      "name": "Bonafide AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You have received a new form submission with the following details:\n\nEvent Name: {{$json[\"Event name\"]}}\nDepartment: {{$json[\" Department\"]}}\nCollege: {{$json[\"College\"]}}\nEvent Date: {{$json[\"Event Date\"]}}\nParticipants (SNo): {{$json[\"Participants\"]}}\n\nPlease perform the following tasks:\n\n1. Create a copy of the Google Docs file named \"Copy of Bonafide\" and name it as the Event Name above. Store the document ID.  \n2. Using the Google Sheet named \"Name List\", fetch the department number and full name for each participant SNo listed above. Format them as:  \n   1. [Department Number] - [Name]  \n   2. [Department Number] - [Name]  \n   …for all participants.  \n3. Update the copied Google Doc (using the document ID) and replace the placeholders:  \n   - {{EVENT_NAME}} → Event Name  \n   - {{DEPARTMENT}} → Department  \n   - {{COLLEGE}} → College  \n   - {{EVENT_DATE}} → Event Date  \n   - {{PARTICIPANTS}} → Formatted participant list  \n\nReturn the document ID of the updated bonafide after completing all steps.\n",
+        "options": {
+          "systemMessage": "You are an automation assistant for creating OD Letter using Google Docs and Google Sheets. Your task is to process form submissions and fill a OD Letter template automatically. Follow these steps carefully:\n\n1. **Create a Copy of the Template Document:**  \n   - Run the 'Copy file for OD' tool to copy the file with id: \n1vpiNngjKQRRBetU08sDur37r0hhsiONlQBcI-OCGSGc\n   - Store the `id` of the new copy for later use.\n\n2. **Update the docs**\n- Use the 'Update docs for OD' tool with the document ID stored from step 1 (referred to as 'id') to update the values.\n\n3. **Send mail**\n - Use the \"Gmail for OD\" tool to send an email with subject ‘OD Letter’ and message ‘Here is your doc https://docs.google.com/document/d/{id}/edit’\n replacing {id} with the 'id' stored in step 1"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        592
+      ],
+      "id": "106c001a-1998-4a06-8af3-b970a45be94f",
+      "name": "OD Letter AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite-preview-09-2025",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        768,
+        848
+      ],
+      "id": "8f7efcfb-0da9-495a-a494-c61e41cf16f1",
+      "name": "Google Gemini Chat Model for OD",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aWspIVxc95dk6ncs",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "sample1"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        848
+      ],
+      "id": "a5c97ec9-e579-4d70-b567-3945c8c8ac0b",
+      "name": "Simple Memory for OD"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{EVENT_NAME}}",
+              "replaceText": "={{ $json.event }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{DEPARTMENT}}",
+              "replaceText": "={{ $json.department }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{COLLEGE}}",
+              "replaceText": "={{ $json.college }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{EVENT_DATE}}",
+              "replaceText": "={{ $json.date }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{PARTICIPANTS}}",
+              "replaceText": "={{ $json.participantsFormatted }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        848
+      ],
+      "id": "4b6f3f70-576f-4b6f-9b9a-8e2c787b7e81",
+      "name": "Update docs for OD",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "cqxzadxT7nIs4GC1",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1vpiNngjKQRRBetU08sDur37r0hhsiONlQBcI-OCGSGc",
+          "mode": "list",
+          "cachedResultName": "OD Letter",
+          "cachedResultUrl": "https://docs.google.com/document/d/1vpiNngjKQRRBetU08sDur37r0hhsiONlQBcI-OCGSGc/edit?usp=drivesdk"
+        },
+        "name": "=OD Letter for {{ $json.event }} Event",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        848
+      ],
+      "id": "f0ad5284-9866-484f-8a25-2cf9b2005db6",
+      "name": "Copy file for OD",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Hz0XV5IvvYWc9HSF",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "24pds017@loyolacollege.edu",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        848
+      ],
+      "id": "4d032117-dd74-4d7c-a047-6d5161a233fb",
+      "name": "Gmail for OD",
+      "webhookId": "1b48227c-cbff-4ff4-b5ae-5d4e9ad32d2c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1xnHYOqPyDfYAtzU",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Format sno",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Bonafide AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Bonafide AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update placeholders": {
+      "ai_tool": [
+        [
+          {
+            "node": "Bonafide AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Format names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "merge data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format names": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format sno": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge data": {
+      "main": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Bonafide AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Bonafide AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "ai_tool": [
+        [
+          {
+            "node": "Bonafide AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bonafide AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model for OD": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory for OD": {
+      "ai_memory": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update docs for OD": {
+      "ai_tool": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file for OD": {
+      "ai_tool": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail for OD": {
+      "ai_tool": [
+        [
+          {
+            "node": "OD Letter AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2464b055-fcc5-4928-a315-d4bc3fef647f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ecb7fc731c73ffb87d28a54d89d1e11ee181378512810f7ecf873f9d522c2d2"
+  },
+  "id": "dpiNgZLOmPO3RaBV",
+  "tags": []
+}
